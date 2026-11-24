@@ -287,6 +287,8 @@ function extractFromModule(
       extractFromModule(child, features, nsResolver);
     }
   } else if (name === "pathExpr") {
+    /* Should the final ancestor of this node be the document node? */
+    let rooted = false;
     const steps = xqxChildren(node, "stepExpr");
     if (isNamedXqxElement(node.firstChild, "rootExpr")) {
       if (steps.length === 0) {
@@ -298,7 +300,7 @@ function extractFromModule(
       } else if (isDescendantOrSelfStep(steps[0])) {
         steps.shift();
       } else {
-        throw new ExtractFeatureError();
+        rooted = true;
       }
     }
     if (steps.length === 0) {
@@ -318,6 +320,10 @@ function extractFromModule(
     let nextIsAncestor = false;
     for (const step of ancestorSteps) {
       if (isDescendantOrSelfStep(step)) {
+        if (rooted) {
+          // We can't handle something like /foo//bar, abort */
+          throw new ExtractFeatureError();
+        }
         nextIsAncestor = true;
         continue;
       }
@@ -326,6 +332,12 @@ function extractFromModule(
         : fixedExtractors[extractorIndex++];
       if (!extractor) throw new ExtractFeatureError();
       processStep(extractor, step, features, nsResolver);
+    }
+    if (rooted) {
+      // If this pattern was rooted at the document node, add the appropriate test.
+      const extractor = fixedExtractors[extractorIndex++];
+      if (!extractor) throw new ExtractFeatureError();
+      features.push(new NodeTypeFeature(extractor, slimdom.Node.DOCUMENT_NODE));
     }
   } else {
     throw new ExtractFeatureError();

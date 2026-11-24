@@ -271,15 +271,19 @@ describe("xpathToFeatures", () => {
         new NodeAttributeFeature(selfNode, { name: "class", value: "foo" }),
       ]);
     });
+
+    test("/foo", () => {
+      expectFeatures(xpathToFeatures("/foo", noNs), [
+        new NodeTypeFeature(parentNode, slimdom.Node.DOCUMENT_NODE),
+        new NodeTypeFeature(selfNode, slimdom.Node.ELEMENT_NODE),
+        new NodeNameFeature(selfNode, "foo"),
+      ]);
+    });
   });
 
   describe("unsupported patterns return undefined", () => {
     test("union a|b", () => {
       expect(xpathToFeatures("a|b", noNs)).toBeUndefined();
-    });
-
-    test("/foo", () => {
-      expect(xpathToFeatures("/foo", noNs)).toBeUndefined();
     });
 
     test("position predicate [1]", () => {
