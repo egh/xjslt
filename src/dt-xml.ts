@@ -344,6 +344,8 @@ function extractFromModule(
   }
 }
 
+/* When there is a named node test (wildcard, etc) it implies
+   different tests for the node type based on the axis. */
 function extractNamedNodeType(
   nodeExtractor: NodeExtractor,
   axis: string,
@@ -373,16 +375,16 @@ function processStep(
     if (!isXqxElement(child)) continue;
     const name = child.localName;
     if (name === "nameTest") {
-      extractNameFeatures(nodeExtractor, step, features, nsResolver);
       extractNamedNodeType(nodeExtractor, axis, features);
+      extractNameFeatures(nodeExtractor, step, features, nsResolver);
     } else if (name === "Wildcard") {
+      extractNamedNodeType(nodeExtractor, axis, features);
       const ncName = firstXqxChild(child, "NCName");
       if (ncName) {
         const ns = nsResolver?.(ncName.textContent ?? "");
         if (!ns) throw new ExtractFeatureError(`unresolved ns prefix: ${ns}`);
         features.push(new NodeNamespaceFeature(nodeExtractor, ns));
       }
-      extractNamedNodeType(nodeExtractor, axis, features);
     } else if (name === "piTest") {
       features.push(
         new NodeTypeFeature(
