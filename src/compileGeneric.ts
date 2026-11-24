@@ -1282,6 +1282,7 @@ function setupBuiltinTemplates(context: CompileContext, namespaces: object) {
     modes: ["#all"],
     namespaces: namespaces,
     importPrecedence: Number.MAX_VALUE,
+    priority: Number.MIN_VALUE,
     declarationOrder: Number.MIN_VALUE,
   });
   setupTemplate(undefined, "text()|@*", context, {
@@ -1297,6 +1298,7 @@ function setupBuiltinTemplates(context: CompileContext, namespaces: object) {
     allowedParams: [],
     modes: ["#all"],
     namespaces: namespaces,
+    priority: Number.MIN_VALUE,
     importPrecedence: Number.MAX_VALUE,
     declarationOrder: Number.MIN_VALUE,
   });
@@ -1315,6 +1317,7 @@ function setupBuiltinTemplates(context: CompileContext, namespaces: object) {
     allowedParams: [],
     modes: ["#all"],
     namespaces: namespaces,
+    priority: Number.MIN_VALUE,
     importPrecedence: Number.MAX_VALUE,
     declarationOrder: Number.MIN_VALUE,
   });
