@@ -18,14 +18,6 @@
  * <https://www.gnu.org/licenses/>.
 1 */
 
-import {
-  mkArray,
-  mkIdentifier,
-  mkLiteral,
-  mkNew,
-  toEstree,
-} from "./estree-util";
-
 import { Feature, Rule, RuleTreeNode } from "./definitions";
 
 export function buildRuleTree<T, U>(rules: Rule<T, U>[]): RuleTreeNode<T, U> {
@@ -33,7 +25,7 @@ export function buildRuleTree<T, U>(rules: Rule<T, U>[]): RuleTreeNode<T, U> {
     return { results: [] };
   }
 
-  const allFeatures = new Set<Feature<T, any>>();
+  const allFeatures = new Set<Feature<T, unknown>>();
   for (const rule of rules) {
     for (const feature of rule.features) {
       allFeatures.add(feature);
@@ -57,7 +49,7 @@ export function buildRuleTree<T, U>(rules: Rule<T, U>[]): RuleTreeNode<T, U> {
     }
   }
 
-  let node: RuleTreeNode<T, U> = { feature: bestFeature, results: [] };
+  const node: RuleTreeNode<T, U> = { feature: bestFeature, results: [] };
 
   if (matchingRules.length > 0) {
     const remainingFeatureRules = matchingRules.map((rule) => {

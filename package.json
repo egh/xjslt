@@ -46,7 +46,9 @@
   "license": "MIT",
   "homepage": "https://github.com/egh/xjslt",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/jest": "*",
+    "eslint": "^10.15.0",
     "jest": "*",
     "jest-environment-jsdom": "*",
     "jest-simple-dot-reporter": "*",
@@ -54,7 +56,8 @@
     "ts-jest": "*",
     "ts-loader": "*",
     "ts-node": "*",
-    "typescript": "*",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
     "webpack-cli": "*"
   },
   "dependencies": {

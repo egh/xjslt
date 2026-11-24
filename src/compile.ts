@@ -19,37 +19,8 @@
  */
 
 import { generate } from "astring";
-import {
-  mkArray,
-  mkArrowFun,
-  mkBlock,
-  mkCall,
-  mkCallWithContext,
-  mkFun,
-  mkIdentifier,
-  mkImportsNode,
-  mkLet,
-  mkLiteral,
-  mkMember,
-  mkNew,
-  mkReturn,
-  toEstree,
-} from "./estree-util";
-import {
-  Expression,
-  ExpressionStatement,
-  ObjectExpression,
-  Program,
-  Statement,
-} from "estree";
 import * as slimdom from "slimdom";
 import * as xjslt from "./xjslt";
-import {
-  compileXPathToJavaScript,
-  evaluateXPath,
-  evaluateXPathToBoolean,
-  evaluateXPathToNodes,
-} from "fontoxpath";
 import { readFileSync, symlinkSync } from "fs";
 import { readFile, writeFile } from "fs/promises";
 import { pathToFileURL, fileURLToPath } from "url";
@@ -57,14 +28,6 @@ import * as path from "path";
 import { tmpdir } from "os";
 import { mkdtempSync } from "fs";
 import { StylesheetTransform } from "./definitions";
-import {
-  compareSortable,
-  computeDefaultPriority,
-  isAlphanumeric,
-  mkOutputDefinition,
-  mkResolver,
-  sortSortable,
-} from "./shared";
 import { compileStylesheetNode, preprocess } from "./compileGeneric";
 
 async function readAndParseXml(path: string): Promise<slimdom.Document> {
@@ -92,12 +55,12 @@ export function compileFromPathSync(xsltPath: string): StylesheetTransform {
 }
 
 export async function compileToFile(xsltPath: string) {
-  let slimdom_path = require.resolve("slimdom").split(path.sep);
-  let root_dir = path.join(
+  const slimdom_path = require.resolve("slimdom").split(path.sep);
+  const root_dir = path.join(
     "/",
     ...slimdom_path.slice(0, slimdom_path.indexOf("node_modules")),
   );
-  var tempdir = mkdtempSync(path.join(tmpdir(), "xjslt-"));
+  const tempdir = mkdtempSync(path.join(tmpdir(), "xjslt-"));
   symlinkSync(
     path.join(root_dir, "node_modules"),
     path.join(tempdir, "node_modules"),
@@ -107,7 +70,7 @@ export async function compileToFile(xsltPath: string) {
     path.join(tempdir, "package.json"),
   );
   symlinkSync(path.join(root_dir, "dist"), path.join(tempdir, "dist"));
-  var tempfile = path.join(tempdir, "transform.js");
+  const tempfile = path.join(tempdir, "transform.js");
   const xsltURL = pathToFileURL(xsltPath);
   const xsltDoc = await preprocess(
     await readAndParseXml(xsltPath),

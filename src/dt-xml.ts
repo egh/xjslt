@@ -77,7 +77,7 @@ abstract class NodeFeature<T> extends Feature<slimdom.Node, T> {
       toEstree(this.value),
     ]);
   }
-  equals(other: NodeFeature<any>): boolean {
+  equals(other: NodeFeature<unknown>): boolean {
     if (this.nodeExtractor !== other.nodeExtractor) {
       return false;
     }
@@ -188,7 +188,7 @@ export function xpathToFeatures(
     { language: evaluateXPath.XPATH_3_1_LANGUAGE },
     new slimdom.Document(),
   );
-  return extractFeaturesFromAst(ast, nsResolver);
+  return extractFeaturesFromAst(ast as slimdom.Element, nsResolver);
 }
 
 function isElement(node: slimdom.Node): node is slimdom.Element {
@@ -258,14 +258,14 @@ function isDescendantOrSelfStep(step: slimdom.Element): boolean {
 class ExtractFeatureError extends Error {}
 
 function extractFeaturesFromAst(
-  ast: any,
+  ast: slimdom.Element,
   nsResolver: NamespaceResolver,
 ): XMLFeature[] | undefined {
   const features: XMLFeature[] = [];
   try {
     extractFromModule(ast, features, nsResolver);
     return features;
-  } catch (err: any) {
+  } catch {
     return undefined;
   }
 }
@@ -335,7 +335,7 @@ function extractFromModule(
     }
     if (rooted) {
       // If this pattern was rooted at the document node, add the appropriate test.
-      const extractor = fixedExtractors[extractorIndex++];
+      const extractor = fixedExtractors[extractorIndex++]; // eslint-disable-line no-useless-assignment
       if (!extractor) throw new ExtractFeatureError();
       features.push(new NodeTypeFeature(extractor, slimdom.Node.DOCUMENT_NODE));
     }
