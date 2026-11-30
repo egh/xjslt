@@ -28,6 +28,7 @@ import {
 } from "../src/estree-util";
 import { Feature, Rule } from "../src/definitions";
 import { buildRuleTree, findMatchingRules } from "../src/dt";
+import {expect, describe, it} from '@jest/globals';
 
 enum RankValue {
   Ace = 1,
@@ -114,8 +115,7 @@ describe("generic rule tree tests", () => {
   describe("buildRuleTree", () => {
     it("returns empty node for empty rules", () => {
       const tree = buildRuleTree([]);
-      expect(tree.feature).toBeUndefined();
-      expect(tree.results).toHaveLength(0);
+      expect(tree).toBeUndefined();
     });
 
     it("returns node with rules for featureless rules", () => {
@@ -128,8 +128,9 @@ describe("generic rule tree tests", () => {
       expect(tree.results).toEqual(["any", "other"]);
     });
 
-    it("builds a tree with a feature at the root", () => {
+    it("builds a tree as expected", () => {
       expect(ruleTree.feature).not.toBeNull();
+      expect(ruleTree.results).toHaveLength(0);
     });
   });
 

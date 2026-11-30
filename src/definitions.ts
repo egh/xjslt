@@ -336,6 +336,7 @@ export interface ParsedSubpicture {
  */
 export abstract class Feature<ThingType, ValueType> {
   value: ValueType;
+
   constructor(value: ValueType) {
     this.value = value;
   }
@@ -345,8 +346,17 @@ export abstract class Feature<ThingType, ValueType> {
       toEstree(this.value),
     ]);
   }
+  matchesSameType(other: Feature<any, any>): boolean {
+    if (typeof this.value === typeof other.value) {
+      if (typeof this.value === "object") {
+        return Object.getPrototypeOf(this) === Object.getPrototypeOf(other);
+      }
+      return true;
+    }
+    return false;
+  }
   equals(other: Feature<any, any>): boolean {
-    if (this.constructor !== other.constructor) {
+    if (!this.matchesSameType(other)) {
       return false;
     }
     if (this.value !== other.value) {
@@ -368,6 +378,6 @@ export interface Rule<T, U> {
 export interface RuleTreeNode<T, U> {
   feature?: Feature<T, any>;
   results: U[];
-  left?: RuleTreeNode<T, U>;
-  right?: RuleTreeNode<T, U>;
+  matched?: RuleTreeNode<T, U>;
+  notMatched?: RuleTreeNode<T, U>;
 }

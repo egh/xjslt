@@ -20,11 +20,14 @@
 
 import { Feature, Rule, RuleTreeNode } from "./definitions";
 
-export function buildRuleTree<T, U>(rules: Rule<T, U>[]): RuleTreeNode<T, U> {
+export function buildRuleTree<T, U>(
+  rules: Rule<T, U>[],
+): RuleTreeNode<T, U> | undefined {
   if (rules.length === 0) {
-    return { results: [] };
+    return undefined;
   }
 
+  /* gather all the features for the rules we have */
   const allFeatures = new Set<Feature<T, unknown>>();
   for (const rule of rules) {
     for (const feature of rule.features) {
@@ -32,53 +35,48 @@ export function buildRuleTree<T, U>(rules: Rule<T, U>[]): RuleTreeNode<T, U> {
     }
   }
 
+  /* Special case when all of our rules are completely matched. */
   if (allFeatures.size === 0) {
     return { results: rules.map((rule) => rule.result) };
   }
 
-  const bestFeature = Array.from(allFeatures)[0];
+  /* TODO: Get a better feature to pivot on at the start */
+  const feature = Array.from(allFeatures)[0];
 
   const matchingRules: Rule<T, U>[] = [];
   const nonMatchingRules: Rule<T, U>[] = [];
+  const irrelevantRules: Rule<T, U>[] = [];
+  const fullyMatchedRules: Rule<T, U>[] = [];
 
   for (const rule of rules) {
-    if (rule.features.some((f) => f.equals(bestFeature))) {
+    if (rule.features.length === 0) {
+      /* This rule has been "fully matched" and should be added to the results. */
+      fullyMatchedRules.push(rule);
+    } else if (rule.features.some((f) => f.equals(feature))) {
       matchingRules.push(rule);
-    } else {
+    } else if (rule.features.some((f) => f.matchesSameType(feature))) {
       nonMatchingRules.push(rule);
+    } else {
+      irrelevantRules.push(rule);
     }
   }
 
-  const node: RuleTreeNode<T, U> = { feature: bestFeature, results: [] };
+  /* The set of matching rules minus the feature that just matched */
+  const matchingRulesWithoutThisFeature = matchingRules.map((rule) => {
+    return {
+      ...rule,
+      features: rule.features.filter((f) => !f.equals(feature)),
+    };
+  });
 
-  if (matchingRules.length > 0) {
-    const remainingFeatureRules = matchingRules.map((rule) => {
-      return {
-        ...rule,
-        features: rule.features.filter((f) => !f.equals(bestFeature)),
-      };
-    });
-
-    node.left = buildRuleTree(
-      remainingFeatureRules.filter((rule) => rule.features.length > 0),
-    );
-
-    const fullyMatchedRules = matchingRules.filter(
-      (_, index) => remainingFeatureRules[index].features.length === 0,
-    );
-    if (fullyMatchedRules.length > 0) {
-      if (!node.left) {
-        node.left = { results: [] };
-      }
-      node.left.results = fullyMatchedRules.map((rule) => rule.result);
-    }
-  }
-
-  if (nonMatchingRules.length > 0) {
-    node.right = buildRuleTree(nonMatchingRules);
-  }
-
-  return node;
+  return {
+    feature: feature,
+    matched: buildRuleTree(
+      irrelevantRules.concat(matchingRulesWithoutThisFeature),
+    ),
+    notMatched: buildRuleTree(nonMatchingRules.concat(irrelevantRules)),
+    results: fullyMatchedRules.map((rule) => rule.result),
+  };
 }
 
 export function findMatchingRules<T, U>(
@@ -95,12 +93,11 @@ export function findMatchingRules<T, U>(
     results.push(...node.results);
 
     if (node.feature) {
-      // right holds rules that don't require this feature — always
-      // check them
-      if (node.right) stack.push(node.right);
-      if (node.feature.matches(thing_to_match) && node.left) {
-        stack.push(node.left);
-      }
+      if (node.feature.matches(thing_to_match)) {
+        stack.push(node.matched);
+      } else if (node.notMatched) {
+        stack.push(node.notMatched);
+      }        
     }
   }
 
